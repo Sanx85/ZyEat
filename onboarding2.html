@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Onboarding 2 - Motivation</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        // Custom Tailwind Configuration for consistent colors
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'app-purple': '#4F46E5',
+                        'app-orange': '#F97316',
+                        'primary-dark': '#1F2937',
+                        'soft-gray': '#F3F4F6',
+                        'gradient-start': '#F97316',
+                        'gradient-end': '#EF4444',
+                    },
+                },
+                fontFamily: {
+                    sans: ['Inter', 'sans-serif'],
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        .scrollbar-hide::-webkit-scrollbar { display: none; }
+        .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="flex justify-center bg-gray-100 font-sans">
+    <div class="main-container shadow-2xl bg-white h-screen w-full max-w-sm flex flex-col">
+        
+        <div class="bg-app-orange rounded-b-[40px] h-[85vh] relative flex flex-col"> 
+            
+            <div class="p-10"> 
+                
+                <div class="text-[8rem] leading-none text-white opacity-70 mb-8">
+                    &ldquo;
+                </div>
+
+                <p class="text-4xl leading-snug font-extrabold text-white mb-6">
+                    Consistency is what transforms average into excellence.
+                </p>
+
+                <div class="flex items-center space-x-2 text-white opacity-70 mb-12">
+                    <span class="w-6 h-2 bg-white rounded-full"></span> 
+                    <span class="w-2 h-2 bg-white rounded-full"></span>
+                    <span class="w-2 h-2 bg-white rounded-full"></span>
+                </div>
+                
+                <div class="flex space-x-4 text-white opacity-70 absolute bottom-10 left-10">
+                    <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.477 2 2 6.477 2 12s4.477 10 10 10 10-4.477 10-10S17.523 2 12 2zm2.062 14.832h-1.636V12.78h1.636v4.052zM10.42 12.78H8.783v4.052H10.42V12.78zm.842-5.748c0-.66-.54-1.2-1.2-1.2s-1.2.54-1.2 1.2.54 1.2 1.2 1.2 1.2-.54 1.2-1.2zm2.842 0c0-.66-.54-1.2-1.2-1.2s-1.2.54-1.2 1.2.54 1.2 1.2 1.2 1.2-.54 1.2-1.2z"/></svg>
+                    <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M22 4.01c-.72.32-1.47.53-2.28.61.82-.49 1.45-1.26 1.75-2.18-.77.46-1.62.8-2.52.98C18.17 2.5 16.94 2 15.65 2c-3.7 0-6.72 3.02-6.72 6.72 0 .53.06 1.05.17 1.55-5.59-.28-10.55-2.96-13.88-7.01-.58.99-.9 2.14-.9 3.36 0 2.33 1.18 4.39 2.97 5.6-1.1-.03-2.12-.34-3.02-.83v.08c0 3.25 2.31 5.96 5.37 6.58-.56.15-1.16.23-1.78.23-.44 0-.87-.04-1.29-.12.85 2.66 3.32 4.6 6.25 4.64-2.31 1.81-5.23 2.9-8.41 2.9-.55 0-1.09-.04-1.62-.1C3.1 20.35 6.4 22 10.01 22c3.27 0 6.22-1.15 8.28-3.03 2.56-2.01 3.99-4.94 3.99-7.85 0-.25-.01-.49-.04-.73.28-.2.53-.42.75-.68z"/></svg>
+                </div>
+            </div>
+        </div>
+        
+        <div class="mt-auto p-8 pt-0 pb-6"> 
+            <button onclick="window.location.href='login.html'" 
+                class="w-full py-4 px-6 bg-primary-dark text-white font-semibold rounded-xl shadow-xl hover:bg-gray-800 transition-colors focus:outline-none focus:ring-2 focus:ring-primary-dark focus:ring-offset-2">
+                Start Your Fitness Journey
+            </button>
+        </div>
+        
+    </div>
+</body>
+</html>

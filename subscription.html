@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Custom Meal Plan Builder - GymBite</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        // Custom Tailwind Configuration
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'app-purple': '#4F46E5',
+                        'app-orange': '#F97316',
+                        'primary-dark': '#1F2937',
+                        'soft-gray': '#F3F4F6',
+                        'success-green': '#10B981', 
+                        'category-pink': '#EC4899', 
+                        'veg-green': '#D1FAE5', // Light green background for VEG mode
+                    },
+                },
+                fontFamily: {
+                    sans: ['Inter', 'sans-serif'],
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        .scrollbar-hide::-webkit-scrollbar { display: none; }
+        .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+        
+        .category-btn.active {
+            @apply text-category-pink border-category-pink font-bold border-b-2;
+        }
+
+        .filter-option-btn.active {
+            @apply bg-app-purple text-white shadow-md;
+        }
+        
+        /* Transition for the modal content sliding up from the bottom */
+        #modalContent {
+            transition: transform 0.3s ease-out;
+            transform: translateY(100%);
+        }
+        .modal-active #modalContent {
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body class="flex justify-center bg-gray-100 font-sans">
+    <div class="main-container shadow-2xl bg-white flex flex-col min-h-screen w-full max-w-sm">
+
+        <!-- Header -->
+        <div class="sticky top-0 z-20 bg-white shadow-sm">
+            <div class="flex items-center p-4">
+                <svg onclick="window.location.href='dashboard.html'" class="w-6 h-6 text-gray-500 cursor-pointer mr-4 hover:text-app-purple" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+                <h1 class="text-xl font-bold text-gray-800">Custom Meal Plan</h1>
+            </div>
+            
+            <!-- Plan Duration Selector -->
+            <div class="flex justify-between items-center px-4 py-2 border-t border-gray-100">
+                <h3 class="text-sm font-semibold text-gray-700">Plan Duration:</h3>
+                <div class="flex space-x-2 bg-gray-100 p-1 rounded-lg">
+                    <button id="day-3-btn" onclick="selectDuration(3)" class="duration-btn px-3 py-1 text-sm font-semibold rounded-md transition-colors">3 Days</button>
+                    <button id="day-7-btn" onclick="selectDuration(7)" class="duration-btn px-3 py-1 text-sm font-semibold rounded-md text-gray-600 hover:bg-gray-200 transition-colors">7 Days</button>
+                </div>
+            </div>
+
+            <!-- Main Category Navigation (Updated Order) -->
+            <div class="flex border-b border-gray-200 overflow-x-auto whitespace-nowrap scrollbar-hide">
+                <button class="category-btn px-4 py-3 text-sm text-gray-600" data-main-category="all">All Items</button>
+                <button class="category-btn px-4 py-3 text-sm text-gray-600 active" data-main-category="meals">Meals</button>
+                <button class="category-btn px-4 py-3 text-sm text-gray-600" data-main-category="ingredients">Ingredients</button>
+                <button class="category-btn px-4 py-3 text-sm text-gray-600" data-main-category="supplements">Supplements</button>
+            </div>
+            
+            <!-- Filter Bar (Goal, VEG, Sort) -->
+            <div class="px-4 py-3 border-b border-gray-100 flex items-center space-x-2 overflow-x-auto scrollbar-hide">
+                
+                <!-- Goal Filters -->
+                <button onclick="openModal('goal')" class="flex-shrink-0 flex items-center space-x-1 px-4 py-2 bg-gray-100 text-gray-700 rounded-xl text-sm font-semibold border border-gray-200 hover:bg-gray-200 transition-colors" id="goalFilterBtn">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414A1 1 0 0010 16.586V20a1 1 0 01-2 0v-3.414a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"></path></svg>
+                    <span>Goal Filters</span>
+                </button>
+                
+                <!-- VEG Mode (Toggle Chip) -->
+                <button onclick="toggleVegMode(this)" class="veg-toggle-btn flex-shrink-0 flex items-center space-x-1 px-4 py-2 rounded-xl text-sm font-semibold transition-colors bg-green-100 text-green-700 hover:bg-green-200" data-veg-active="false">
+                    <div id="vegDot" class="w-2 h-2 rounded-full bg-success-green"></div>
+                    <span>VEG Mode</span>
+                </button>
+                
+                <!-- Sort -->
+                <button onclick="openModal('sort')" class="flex-shrink-0 flex items-center space-x-1 px-4 py-2 bg-gray-100 text-gray-700 rounded-xl text-sm font-semibold border border-gray-200 hover:bg-gray-200 transition-colors">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4h13M3 8h9m-9 4h6m4 0l4-4m0 0l4 4m-4-4v12"></path></svg>
+                    <span>Sort</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Scrollable Product Grid -->
+        <div class="flex-grow overflow-y-auto pb-[180px]"> 
+            
+            <h2 class="text-lg font-bold text-primary-dark p-4 pb-2">Top Picks for <span id="currentFilterText">Meals</span></h2>
+
+            <div id="productList" class="grid grid-cols-2 gap-4 px-4">
+                
+                <!-- MEALS -->
+                <div class="product-card bg-white rounded-xl shadow-lg border border-gray-100 relative overflow-hidden flex flex-col transition-all duration-200" 
+                    data-name="PowerFuel Bowl" data-id="PFB001" data-veg="false" data-main-category="meals" data-sub-category="chicken" data-goal-category="high-protein post-workout" data-price="615">
+                    <img src="https://gy.1roofai.host/img/food5.jpg" alt="PowerFuel Bowl" class="w-full h-24 object-cover rounded-t-xl" onerror="this.onerror=null;this.src='https://placehold.co/400x160/F97316/ffffff?text=Meal+Image'">
+                    <div class="p-3 flex-grow">
+                        <h3 class="font-bold text-gray-800 text-sm mb-1">PowerFuel Bowl</h3>
+                        <p class="text-gray-600 text-xs mb-2">16g Protein | Non-Veg</p>
+                        <p class="text-base font-extrabold text-app-orange mt-1">₹615</p>
+                    </div>
+                    <button onclick="addToPlan(this)" class="add-to-plan-btn w-full py-2 bg-app-purple text-white text-xs font-semibold rounded-b-xl hover:bg-app-purple/90 transition-colors">Add to Plan</button>
+                </div>
+
+                <div class="product-card bg-white rounded-xl shadow-lg border border-gray-100 relative overflow-hidden flex flex-col transition-all duration-200" 
+                    data-name="Veggie Delight" data-id="VDB003" data-veg="true" data-main-category="meals" data-sub-category="quinoa" data-goal-category="low-carb" data-price="350">
+                    <img src="https://gy.1roofai.host/img/food7.jpeg" alt="Veggie Delight" class="w-full h-24 object-cover rounded-t-xl" onerror="this.onerror=null;this.src='https://placehold.co/400x160/22C55E/ffffff?text=Meal+Image'">
+                    <div class="p-3 flex-grow">
+                        <h3 class="font-bold text-gray-800 text-sm mb-1">Veggie Delight</h3>
+                        <p class="text-gray-600 text-xs mb-2">10g Protein | Veg</p>
+                        <p class="text-base font-extrabold text-app-orange mt-1">₹350</p>
+                    </div>
+                    <button onclick="addToPlan(this)" class="add-to-plan-btn w-full py-2 bg-app-purple text-white text-xs font-semibold rounded-b-xl hover:bg-app-purple/90 transition-colors">Add to Plan</button>
+                </div>
+                
+                <!-- INGREDIENTS -->
+                <div class="product-card bg-white rounded-xl shadow-lg border border-gray-100 relative overflow-hidden flex flex-col transition-all duration-200" 
+                    data-name="Boiled Eggs (3pc)" data-id="EGGS001" data-veg="false" data-main-category="ingredients" data-sub-category="eggs" data-goal-category="high-protein" data-price="80">
+                    <img src="https://media.istockphoto.com/id/989213926/photo/hard-boiled-chicken-eggs-on-rustic-wooden-table.jpg?s=612x612&w=0&k=20&c=y4E4ua46T08D7HfIZ1WcxfErKIpBdFwErmQyAO2Bm-k=" alt="Eggs" class="w-full h-24 object-cover rounded-t-xl" onerror="this.onerror=null;this.src='https://placehold.co/400x160/22C55E/ffffff?text=Ingredient'">
+                    <div class="p-3 flex-grow">
+                        <h3 class="font-bold text-gray-800 text-sm mb-1">Boiled Eggs (3pc)</h3>
+                        <p class="text-gray-600 text-xs mb-2">18g Protein | Non-Veg</p>
+                        <p class="text-base font-extrabold text-app-orange mt-1">₹80</p>
+                    </div>
+                    <button onclick="addToPlan(this)" class="add-to-plan-btn w-full py-2 bg-app-purple text-white text-xs font-semibold rounded-b-xl hover:bg-app-purple/90 transition-colors">Add to Plan</button>
+                </div>
+
+                <div class="product-card bg-white rounded-xl shadow-lg border border-gray-100 relative overflow-hidden flex flex-col transition-all duration-200" 
+                    data-name="Grilled Chicken Breast" data-id="CHKN001" data-veg="false" data-main-category="ingredients" data-sub-category="chicken" data-goal-category="high-protein low-carb" data-price="290">
+                    <img src="https://media.istockphoto.com/id/2080709404/photo/juicy-grilled-chicken-cutlets-on-plate-top-view.jpg?s=612x612&w=0&k=20&c=xNdE3wVdMNmyPwg1H1eLfzuzIi7UfeJSkVfZ7bZGidg=" alt="Chicken" class="w-full h-24 object-cover rounded-t-xl" onerror="this.onerror=null;this.src='https://placehold.co/400x160/EF4444/ffffff?text=Ingredient'">
+                    <div class="p-3 flex-grow">
+                        <h3 class="font-bold text-gray-800 text-sm mb-1">Grilled Chicken Breast</h3>
+                        <p class="text-gray-600 text-xs mb-2">35g Protein | Non-Veg</p>
+                        <p class="text-base font-extrabold text-app-orange mt-1">₹290</p>
+                    </div>
+                    <button onclick="addToPlan(this)" class="add-to-plan-btn w-full py-2 bg-app-purple text-white text-xs font-semibold rounded-b-xl hover:bg-app-purple/90 transition-colors">Add to Plan</button>
+                </div>
+                
+                <div class="product-card bg-white rounded-xl shadow-lg border border-gray-100 relative overflow-hidden flex flex-col transition-all duration-200" 
+                    data-name="Brown Rice (1 Cup)" data-id="BR001" data-veg="true" data-main-category="ingredients" data-sub-category="carbs" data-goal-category="low-carb pre-workout" data-price="120">
+                    <img src="https://media.istockphoto.com/id/695137334/photo/brown-rice-in-bowl.jpg?s=612x612&w=0&k=20&c=OLImnqwH0rXlh2SIc3dGl1sNCHZo9n5_SEt0XFZ6lFk=" alt="Brown Rice" class="w-full h-24 object-cover rounded-t-xl" onerror="this.onerror=null;this.src='https://placehold.co/400x160/22C55E/ffffff?text=Ingredient'">
+                    <div class="p-3 flex-grow">
+                        <h3 class="font-bold text-gray-800 text-sm mb-1">Brown Rice (1 Cup)</h3>
+                        <p class="text-gray-600 text-xs mb-2">High Fiber | Veg</p>
+                        <p class="text-base font-extrabold text-app-orange mt-1">₹120</p>
+                    </div>
+                    <button onclick="addToPlan(this)" class="add-to-plan-btn w-full py-2 bg-app-purple text-white text-xs font-semibold rounded-b-xl hover:bg-app-purple/90 transition-colors">Add to Plan</button>
+                </div>
+                
+                <!-- SUPPLEMENTS -->
+                <div class="product-card bg-white rounded-xl shadow-lg border border-gray-100 relative overflow-hidden flex flex-col transition-all duration-200" 
+                    data-name="Protein Coffee Shake" data-id="PCS003" data-veg="false" data-main-category="supplements" data-sub-category="drink" data-goal-category="pre-workout high-protein" data-price="250">
+                    <img src="https://media.istockphoto.com/id/1473512324/photo/pouring-protein-powder-from-scoop-in-glass-with-milkshake.jpg?s=612x612&w=0&k=20&c=XKsrXWa1PWr-drH_pCTVWhzMWDupgDwFlRFquDakqTk=" alt="Pre-Workout Shake" class="w-full h-24 object-cover rounded-t-xl" onerror="this.onerror=null;this.src='https://placehold.co/400x160/EF4444/ffffff?text=Drink+Image'">
+                    <div class="p-3 flex-grow">
+                        <h3 class="font-bold text-gray-800 text-sm mb-1">Protein Coffee Shake</h3>
+                        <p class="text-gray-600 text-xs mb-2">25g Protein | Non-Veg</p>
+                        <p class="text-base font-extrabold text-app-orange mt-1">₹250</p>
+                    </div>
+                    <button onclick="addToPlan(this)" class="add-to-plan-btn w-full py-2 bg-app-purple text-white text-xs font-semibold rounded-b-xl hover:bg-app-purple/90 transition-colors">Add to Plan</button>
+                </div>
+                
+            </div>
+            
+            <p class="text-gray-500 text-sm text-center mt-8 px-4">Daily total cost reflects items selected, applied once per day for the chosen duration.</p>
+        </div>
+
+        <!-- Fixed Bottom Cart Summary -->
+        <div class="fixed bottom-16 left-0 right-0 p-4 bg-white border-t border-gray-200 w-full max-w-sm mx-auto z-20 shadow-lg">
+            <div class="flex justify-between items-center mb-3">
+                <p class="text-sm font-medium text-gray-600">Total Plan Cost (<span id="planDurationText">3 Days</span>)</p>
+                <p class="text-3xl font-extrabold text-app-orange" id="totalPlanPrice">₹0</p>
+            </div>
+            <!-- UPDATED: Save state and redirect to checkout.html -->
+            <button onclick="goToCheckout()"
+                    class="w-full py-3 bg-app-orange text-white font-semibold rounded-xl shadow-xl hover:opacity-90 transition-opacity">
+                Review & Checkout
+            </button>
+        </div>
+
+        <!-- BOTTOM NAVIGATION BAR -->
+        <div class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 flex justify-around items-center h-16 w-full max-w-sm mx-auto shadow-2xl z-30">
+            <a href="dashboard.html" class="flex flex-col items-center text-gray-400 hover:text-app-purple">
+                <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.477 2 2 6.477 2 12s4.477 10 10 10 10-4.477 10-10S17.523 2 12 2zm2.062 14.832h-1.636V12.78h1.636v4.052zM10.42 12.78H8.783v4.052H10.42V12.78zm.842-5.748c0-.66-.54-1.2-1.2-1.2s-1.2.54-1.2 1.2.54 1.2 1.2 1.2 1.2-.54 1.2-1.2zm2.842 0c0-.66-.54-1.2-1.2-1.2s-1.2.54-1.2 1.2.54 1.2 1.2 1.2 1.2-.54 1.2-1.2z"/></svg>
+                <span class="text-xs font-medium">HOME</span>
+            </a>
+            <a href="subscription.html" class="flex flex-col items-center text-app-purple">
+                <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 15.5V13H7v-2h4V6.5l6 5.5-6 5.5z"/></svg>
+                <span class="text-xs font-medium">PLANS</span>
+            </a>
+            <a href="analytics.html" class="flex flex-col items-center text-gray-400 hover:text-app-purple">
+                <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 14c-1.38 0-2.5-1.12-2.5-2.5S10.62 11 12 11s2.5 1.12 2.5 2.5S13.38 16 12 16zm4-7H8v-.5c0-.83.67-1.5 1.5-1.5h3c.83 0 1.5.67 1.5 1.5V9z"/></svg>
+                <span class="text-xs font-medium">DASHBOARD</span>
+            </a>
+            <a href="profile.html" class="flex flex-col items-center text-gray-400 hover:text-app-purple">
+                <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+                <span class="text-xs font-medium">PROFILE</span>
+            </a>
+        </div>
+        
+        <!-- Filter/Sort Modal -->
+        <div id="filterModal" class="fixed inset-0 z-30 bg-black bg-opacity-70 hidden flex justify-center items-end transition-opacity duration-300">
+            <div id="modalContent" class="bg-white w-full max-w-sm rounded-t-2xl shadow-2xl p-6 relative">
+                <!-- Content will be injected here based on filter type -->
+            </div>
+        </div>
+
+    </div>
+    
+    <script>
+        let selectedDuration = 3;
+        let selectedItems = {};
+        let currentMainCategory = 'meals'; 
+        let currentGoalCategory = 'all'; 
+        let isVegOnly = false; 
+
+        const products = document.querySelectorAll('.product-card');
+        const totalPlanPriceEl = document.getElementById('totalPlanPrice');
+        const planDurationTextEl = document.getElementById('planDurationText');
+        const categoryBtns = document.querySelectorAll('.category-btn');
+        const filterModal = document.getElementById('filterModal');
+        const modalContent = document.getElementById('modalContent');
+        const currentFilterTextEl = document.getElementById('currentFilterText');
+        const vegToggleBtn = document.querySelector('.veg-toggle-btn');
+        const vegDot = document.getElementById('vegDot');
+        
+        const goalCategories = [
+            { key: 'all', name: 'Show All Goals' },
+            { key: 'high-protein', name: 'High Protein' },
+            { key: 'pre-workout', name: 'Pre-Workout' },
+            { key: 'post-workout', name: 'Post-Workout' },
+            { key: 'low-carb', name: 'Low Carb' }
+        ];
+
+        // --- Core Logic ---
+        function selectDuration(days) {
+            selectedDuration = days;
+            document.querySelectorAll('.duration-btn').forEach(btn => {
+                btn.classList.remove('bg-app-orange', 'text-white', 'shadow-md');
+                btn.classList.add('text-gray-600', 'hover:bg-gray-200');
+            });
+            document.getElementById(`day-${days}-btn`).classList.add('bg-app-orange', 'text-white', 'shadow-md');
+            document.getElementById(`day-${days}-btn`).classList.remove('text-gray-600', 'hover:bg-gray-200');
+            updatePlanTotal();
+        }
+
+        function calculateDailyCost() {
+            let cost = 0;
+            for (const name in selectedItems) {
+                cost += selectedItems[name].price;
+            }
+            return cost;
+        }
+
+        function updatePlanTotal() {
+            const totalDailyCost = calculateDailyCost();
+            const totalPrice = totalDailyCost * selectedDuration;
+            
+            totalPlanPriceEl.textContent = `₹${totalPrice.toFixed(0)}`;
+            planDurationTextEl.textContent = `${selectedDuration} Days`;
+        }
+
+        function addToPlan(buttonElement) {
+            const card = buttonElement.closest('.product-card');
+            const name = card.dataset.name;
+            const price = parseFloat(card.dataset.price);
+
+            if (selectedItems[name]) {
+                delete selectedItems[name];
+                buttonElement.textContent = 'Add to Plan';
+                buttonElement.classList.remove('bg-red-500');
+                buttonElement.classList.add('bg-app-purple');
+                card.classList.remove('shadow-xl', 'border-app-orange', 'border-2');
+                card.classList.add('border-gray-100');
+            } else {
+                selectedItems[name] = { price: price };
+                buttonElement.textContent = 'Remove';
+                buttonElement.classList.remove('bg-app-purple');
+                buttonElement.classList.add('bg-red-500');
+                card.classList.add('shadow-xl', 'border-app-orange', 'border-2');
+                card.classList.remove('border-gray-100');
+            }
+            updatePlanTotal();
+        }
+        
+        // NEW: Function to save data and redirect
+        function goToCheckout() {
+            if (Object.keys(selectedItems).length === 0) {
+                 // Using custom alert simulation since real alert() is disallowed
+                alert('Please select at least one item for your daily plan before proceeding to checkout.');
+                return;
+            }
+            
+            const planData = {
+                items: selectedItems,
+                duration: selectedDuration,
+                dailyCost: calculateDailyCost(),
+                totalPrice: calculateDailyCost() * selectedDuration
+            };
+
+            // Save the data to localStorage
+            localStorage.setItem('gymBitePlanData', JSON.stringify(planData));
+
+            // Navigate to the checkout page
+            window.location.href = 'checkout.html';
+        }
+
+        function toggleVegMode(button) {
+            isVegOnly = !isVegOnly;
+
+            if (isVegOnly) {
+                button.classList.add('bg-success-green', 'text-white');
+                button.classList.remove('bg-green-100', 'text-green-700');
+                vegDot.classList.add('bg-white');
+                vegDot.classList.remove('bg-success-green');
+            } else {
+                button.classList.add('bg-green-100', 'text-green-700');
+                button.classList.remove('bg-success-green', 'text-white');
+                vegDot.classList.add('bg-success-green');
+                vegDot.classList.remove('bg-white');
+            }
+            filterProducts(currentMainCategory);
+        }
+
+        function filterProducts(mainCategory = currentMainCategory) {
+            currentMainCategory = mainCategory;
+            currentFilterTextEl.textContent = mainCategory.charAt(0).toUpperCase() + mainCategory.slice(1);
+            
+            products.forEach(card => {
+                const isVeg = card.dataset.veg === 'true';
+                const main = card.dataset.mainCategory;
+                const goals = card.dataset.goalCategory.split(' ');
+                
+                let passesMainCategory = mainCategory === 'all' || main === mainCategory;
+                let passesVegFilter = !isVegOnly || isVeg;
+                let passesGoalFilter = currentGoalCategory === 'all' || goals.includes(currentGoalCategory);
+                
+                if (passesMainCategory && passesVegFilter && passesGoalFilter) {
+                    card.classList.remove('hidden');
+                } else {
+                    card.classList.add('hidden');
+                }
+            });
+        }
+        
+        // --- Modal Control and Content Generation (Existing functions adapted slightly) ---
+        function openModal(type) {
+            modalContent.innerHTML = ''; 
+            let title = '';
+            let contentHtml = '';
+
+            if (type === 'goal') {
+                title = 'Filter by Fitness Goal';
+                
+                contentHtml += `<div id="goalFilters" class="flex flex-wrap gap-2 mb-4">`;
+                goalCategories.forEach(goal => {
+                    const isActive = currentGoalCategory === goal.key ? 'active bg-app-purple text-white' : 'bg-gray-100 text-gray-700';
+                    contentHtml += `<button class="goal-filter-btn px-3 py-1.5 rounded-xl text-sm font-semibold border border-gray-200 ${isActive}" data-goal="${goal.key}">${goal.name}</button>`;
+                });
+                contentHtml += `</div>`;
+                
+                // Sub-Category Mockup 
+                 contentHtml += `<h4 class="font-semibold text-gray-700 mb-2 border-t pt-4">Top Ingredients for ${currentMainCategory.charAt(0).toUpperCase() + currentMainCategory.slice(1)}:</h4>`;
+                 contentHtml += `<div class="flex flex-wrap gap-2">
+                    <span class="px-3 py-1 bg-soft-gray text-xs rounded-full">Chicken</span>
+                    <span class="px-3 py-1 bg-soft-gray text-xs rounded-full">Eggs</span>
+                    <span class="px-3 py-1 bg-soft-gray text-xs rounded-full">Quinoa</span>
+                </div>`;
+
+            } else if (type === 'sort') {
+                title = 'Sort Products By';
+                contentHtml = `<div class="space-y-3 mb-6">
+                    <label class="block"><input type="radio" name="sort" value="price-low" class="form-radio text-app-purple h-4 w-4"> <span class="ml-2 text-gray-700">Price: Low to High</span></label>
+                    <label class="block"><input type="radio" name="sort" value="price-high" class="form-radio text-app-purple h-4 w-4"> <span class="ml-2 text-gray-700">Price: High to Low</span></label>
+                    <label class="block"><input type="radio" name="sort" value="protein" class="form-radio text-app-purple h-4 w-4"> <span class="ml-2 text-gray-700">Highest Protein</span></label>
+                </div>`;
+            }
+
+            modalContent.innerHTML = `
+                <h3 class="text-xl font-bold text-gray-800 mb-4 border-b pb-2">${title}</h3>
+                ${contentHtml}
+                <button onclick="applyModalFilters('${type}')" class="w-full py-3 bg-app-orange text-white font-semibold rounded-xl hover:opacity-90 transition-opacity mt-4">
+                    Apply & Close
+                </button>
+                <button onclick="closeModal()" class="w-full py-2 mt-2 text-gray-500 font-semibold rounded-xl hover:bg-gray-100 transition-colors">
+                    Cancel
+                </button>
+            `;
+
+            filterModal.classList.add('modal-active'); 
+            filterModal.classList.remove('hidden');
+            
+            document.querySelectorAll('.goal-filter-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.goal-filter-btn').forEach(b => {
+                        b.classList.remove('active', 'bg-app-purple', 'text-white');
+                        b.classList.add('bg-gray-100', 'text-gray-700');
+                    });
+                    btn.classList.add('active', 'bg-app-purple', 'text-white');
+                    currentGoalCategory = btn.dataset.goal;
+                });
+            });
+        }
+
+        function applyModalFilters(type) {
+            if (type === 'goal') {
+                const goalBtn = document.getElementById('goalFilterBtn');
+                if (currentGoalCategory !== 'all') {
+                    const activeGoal = goalCategories.find(g => g.key === currentGoalCategory)?.name || 'Filter';
+                    goalBtn.innerHTML = `<svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M10 18a8 8 0 100-16 8 8 0 000 16zm-7-8h14M3 14h14M3 6h14"></path></svg> <span>${activeGoal}</span>`;
+                    goalBtn.classList.add('bg-app-purple', 'text-white');
+                    goalBtn.classList.remove('bg-gray-100', 'text-gray-700');
+                } else {
+                    goalBtn.innerHTML = `<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414A1 1 0 0010 16.586V20a1 1 0 01-2 0v-3.414a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"></path></svg> <span>Goal Filters</span>`;
+                    goalBtn.classList.remove('bg-app-purple', 'text-white');
+                    goalBtn.classList.add('bg-gray-100', 'text-gray-700');
+                }
+            } 
+            
+            filterProducts(currentMainCategory); 
+            closeModal();
+        }
+
+        function closeModal() {
+            filterModal.classList.remove('modal-active');
+            setTimeout(() => {
+                filterModal.classList.add('hidden');
+            }, 300); 
+        }
+
+
+        // --- Event Listeners ---
+        categoryBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                categoryBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                filterProducts(btn.dataset.mainCategory);
+            });
+        });
+
+        // Initialize default UI state
+        function initializePlan() {
+            selectDuration(3);
+            
+            // Default active category is 'Meals', so activate that button
+            document.querySelector('.category-btn[data-main-category="meals"]').classList.add('active');
+            
+            filterProducts('meals');
+            // Initial VEG mode state
+            vegToggleBtn.classList.add('bg-green-100', 'text-green-700');
+            vegDot.classList.add('bg-success-green');
+
+            // Handle pre-selected meal from dashboard 
+            const mealToAddJson = localStorage.getItem('gymBitePlanData_meal');
+            if (mealToAddJson) {
+                try {
+                    const meal = JSON.parse(mealToAddJson);
+                    const matchingCard = document.querySelector(`.product-card[data-id="${meal.id}"]`);
+                    
+                    if (matchingCard) {
+                        const button = matchingCard.querySelector('.add-to-plan-btn');
+                        addToPlan(button); 
+                    }
+                    localStorage.removeItem('gymBitePlanData_meal'); 
+                } catch (e) {
+                    console.error("Error parsing dashboard meal data", e);
+                }
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', initializePlan);
+    </script>
+</body>
+</html>

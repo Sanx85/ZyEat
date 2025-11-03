@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Complete Profile - GymBite</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        // Custom Tailwind Configuration for consistent colors
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'app-purple': '#4F46E5',
+                        'app-orange': '#F97316',
+                        'primary-dark': '#1F2937',
+                        'soft-gray': '#F3F4F6',
+                    },
+                },
+                fontFamily: {
+                    sans: ['Inter', 'sans-serif'],
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        .goal-card {
+            /* Styles for the goal selection grid */
+            @apply flex flex-col items-center p-4 rounded-xl shadow-md border border-gray-200 cursor-pointer transition-all duration-200;
+        }
+        .goal-card:hover, .goal-card.selected {
+            @apply border-app-purple ring-2 ring-app-purple/50 bg-app-purple/5;
+        }
+        /* Custom input style to match the image's flat, white look */
+        .metric-input {
+            @apply w-full px-4 py-3 border border-gray-300 rounded-xl bg-white text-primary-dark font-medium focus:ring-1 focus:ring-app-purple focus:border-app-purple;
+        }
+    </style>
+</head>
+<body class="flex justify-center bg-gray-100 font-sans">
+    <div class="main-container shadow-2xl bg-white flex flex-col min-h-screen w-full max-w-sm">
+
+        <div class="sticky top-0 z-20 bg-white shadow-sm border-b border-gray-100">
+            <div class="flex items-center p-4">
+                <svg onclick="history.back()" class="w-6 h-6 text-gray-500 cursor-pointer mr-4 hover:text-app-purple" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+                <h1 class="text-xl font-bold text-gray-800">Health Details</h1>
+            </div>
+        </div>
+
+        <div class="flex-grow overflow-y-auto px-6 py-6 pb-20"> 
+            
+            <h2 class="text-2xl font-extrabold text-primary-dark mb-2">Complete Your Profile</h2>
+            <p class="text-gray-600 mb-6">These details help us calculate your daily caloric needs and tailor meal suggestions.</p>
+
+            <div class="mb-8">
+                <h3 class="text-lg font-bold text-gray-800 mb-4">Your Metrics</h3>
+                <div class="space-y-4">
+                    <div>
+                        <label for="currentWeight" class="block text-sm font-medium text-gray-700 mb-1">Current Weight (kg)</label>
+                        <input type="number" id="currentWeight" value="85" class="metric-input">
+                    </div>
+                    <div>
+                        <label for="height" class="block text-sm font-medium text-gray-700 mb-1">Height (cm)</label>
+                        <input type="number" id="height" value="180" class="metric-input">
+                    </div>
+                    <div>
+                        <label for="age" class="block text-sm font-medium text-gray-700 mb-1">Age</label>
+                        <input type="number" id="age" value="28" class="metric-input">
+                    </div>
+                </div>
+            </div>
+
+            <div class="mb-8">
+                <h3 class="text-lg font-bold text-gray-800 mb-4">Your Fitness Goal</h3>
+                <div class="grid grid-cols-3 gap-3">
+                    <div class="goal-card selected" onclick="selectGoal(this)">
+                        <span class="text-3xl mb-1">💪</span>
+                        <p class="text-sm font-semibold text-primary-dark text-center">Muscle Gain</p>
+                    </div>
+                    <div class="goal-card" onclick="selectGoal(this)">
+                        <span class="text-3xl mb-1">⚖️</span>
+                        <p class="text-sm font-semibold text-primary-dark text-center">Weight Loss</p>
+                    </div>
+                    <div class="goal-card" onclick="selectGoal(this)">
+                        <span class="text-3xl mb-1">🏃</span>
+                        <p class="text-sm font-semibold text-primary-dark text-center">Maintenance</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mb-8">
+                <h3 class="text-lg font-bold text-gray-800 mb-4">Activity Level</h3>
+                <select id="activityLevel" class="metric-input appearance-none bg-white pr-8">
+                    <option>Sedentary (Little to no exercise)</option>
+                    <option>Lightly Active (1-3 days/week)</option>
+                    <option selected>Moderately Active (3-5 days/week)</option>
+                    <option>Very Active (6-7 days/week)</option>
+                    <option>Extremely Active (Twice daily training)</option>
+                </select>
+                </div>
+            
+        </div>
+
+        <div class="fixed bottom-0 left-0 right-0 p-4 bg-white border-t border-gray-200 w-full max-w-sm mx-auto shadow-2xl z-30">
+            <button onclick="window.location.href='profile.html'"
+                class="w-full py-3 bg-app-orange text-white font-semibold rounded-xl shadow-lg hover:opacity-90 transition-opacity">
+                SAVE & UPDATE PROFILE
+            </button>
+        </div>
+
+        <script>
+            // Simple JS for visual selection (static)
+            function selectGoal(element) {
+                document.querySelectorAll('.goal-card').forEach(card => {
+                    card.classList.remove('selected');
+                });
+                element.classList.add('selected');
+            }
+        </script>
+        
+    </div>
+</body>
+</html>

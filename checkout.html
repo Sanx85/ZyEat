@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plan Checkout - GymBite</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        // Custom Tailwind Configuration
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'app-purple': '#4F46E5',
+                        'app-orange': '#F97316',
+                        'primary-dark': '#1F2937',
+                        'soft-gray': '#F3F4F6',
+                        'success-green': '#10B981', 
+                    },
+                },
+                fontFamily: {
+                    sans: ['Inter', 'sans-serif'],
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        .selected-date {
+            @apply bg-app-orange text-white font-bold;
+        }
+        .date-cell {
+            @apply w-10 h-10 flex items-center justify-center rounded-full text-sm font-medium cursor-pointer border border-gray-200 hover:bg-gray-100 transition-colors;
+        }
+    </style>
+</head>
+<body class="flex justify-center bg-gray-100 font-sans">
+    <div class="main-container shadow-2xl bg-white flex flex-col min-h-screen w-full max-w-sm">
+
+        <!-- Header -->
+        <div class="sticky top-0 z-10 bg-white shadow-sm">
+            <div class="flex items-center justify-between p-4">
+                <svg onclick="window.location.href='subscription.html'" class="w-6 h-6 text-gray-500 cursor-pointer hover:text-app-purple" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+                <h1 class="text-xl font-bold text-gray-800">Plan Review</h1>
+                <div class="w-6 h-6"></div> 
+            </div>
+        </div>
+
+        <!-- Scrollable Content Area -->
+        <div class="flex-grow overflow-y-auto p-4 pb-20"> 
+
+            <!-- Plan Overview Card -->
+            <div class="bg-white rounded-xl shadow-lg border border-gray-100 p-4 mb-6">
+                <div class="flex justify-between items-center border-b pb-2 mb-2">
+                    <h2 class="text-lg font-bold text-primary-dark">Your Plan Summary</h2>
+                    <button onclick="window.location.href='subscription.html'" class="flex items-center text-app-purple text-sm font-semibold hover:opacity-80">
+                         <svg class="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 24 24"><path d="M14 4h-4v2h4V4zm-3 10H8v-2h3v2zm4 0h-3v-2h3v2zm0-4h-7V8h7v2zM5 20h14v-2H5v2zM4 6V4a2 2 0 012-2h12a2 2 0 012 2v2H4z"/></svg>
+                        Edit Plan
+                    </button>
+                </div>
+                <div class="space-y-1">
+                    <p class="flex justify-between text-sm text-gray-700">Duration: <span id="checkoutDuration" class="font-semibold text-app-orange"></span></p>
+                    <p class="flex justify-between text-sm text-gray-700">Daily Meal Cost: <span id="checkoutDailyCost" class="font-semibold text-primary-dark"></span></p>
+                    <p class="flex justify-between text-sm font-bold text-gray-800 border-t pt-2 mt-2">Total Estimated Cost: <span id="checkoutTotalPrice" class="text-2xl font-extrabold text-app-orange"></span></p>
+                </div>
+            </div>
+
+            <!-- Selected Meals List -->
+            <div class="mb-6">
+                <h2 class="text-lg font-bold text-primary-dark mb-3">Selected Daily Meals (<span id="mealCount">0</span> items)</h2>
+                <div id="selectedMealsList" class="space-y-3">
+                    <!-- Meal items injected here -->
+                    <p id="noItemsMessage" class="text-center text-gray-500 italic hidden">No items selected. Please go back to edit your plan.</p>
+                </div>
+            </div>
+
+            <!-- Delivery Date Selection -->
+            <div class="bg-white rounded-xl shadow-lg border border-gray-100 p-4">
+                <h2 class="text-lg font-bold text-primary-dark mb-4">Start Date Selection</h2>
+                
+                <p class="text-sm text-gray-700 mb-4">Your plan runs for <span id="calendarDuration" class="font-bold text-app-purple"></span>, starting on the day you select.</p>
+
+                <div class="mb-4">
+                    <label for="startDate" class="block text-sm font-medium text-gray-700 mb-1">Select First Delivery Date:</label>
+                    <input type="date" id="startDateInput" onchange="updateCalendar(event.target.value)" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-app-purple focus:border-app-purple">
+                </div>
+                
+                <!-- Calendar Display -->
+                <div class="overflow-x-auto">
+                    <div id="calendarDisplay" class="flex flex-wrap justify-around gap-2 p-2 bg-soft-gray rounded-lg">
+                        <p class="text-center text-gray-500 text-sm">Select a start date above to see your delivery schedule.</p>
+                    </div>
+                </div>
+
+                <!-- Summary of Delivery Dates -->
+                <p class="text-sm font-medium text-success-green mt-4 hidden" id="deliveryRangeSummary">
+                    Delivery scheduled from <span id="startRange"></span> to <span id="endRange"></span>.
+                </p>
+            </div>
+            
+        </div>
+
+        <!-- Fixed Bottom Action Bar -->
+        <div class="fixed bottom-0 left-0 right-0 p-4 bg-white border-t border-gray-200 w-full max-w-sm mx-auto z-20 shadow-2xl">
+            <button onclick="alert('Order placed successfully! Total: ' + document.getElementById('checkoutTotalPrice').textContent)"
+                    class="w-full py-3 bg-success-green text-white font-semibold rounded-xl shadow-xl hover:opacity-90 transition-opacity">
+                CONFIRM & PAY
+            </button>
+        </div>
+    </div>
+    
+    <script>
+        let planData = { items: {}, duration: 0, dailyCost: 0, totalPrice: 0 };
+        const calendarDurationEl = document.getElementById('calendarDuration');
+        const startDateInput = document.getElementById('startDateInput');
+        
+        // Helper function to format date objects
+        const formatDate = (date) => date.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+        const formatDay = (date) => date.toLocaleDateString('en-US', { weekday: 'short' });
+        
+        function loadPlanData() {
+            const dataString = localStorage.getItem('gymBitePlanData');
+            
+            if (dataString) {
+                try {
+                    planData = JSON.parse(dataString);
+                } catch (e) {
+                    console.error("Error parsing plan data from localStorage", e);
+                }
+            } else {
+                 document.getElementById('noItemsMessage').classList.remove('hidden');
+            }
+            
+            updateCheckoutUI();
+            
+            // Set minimum date for calendar input to today
+            const today = new Date();
+            startDateInput.min = today.toISOString().split('T')[0];
+        }
+
+        function updateCheckoutUI() {
+            document.getElementById('checkoutDuration').textContent = `${planData.duration} Days`;
+            document.getElementById('checkoutDailyCost').textContent = `₹${planData.dailyCost.toFixed(0)}`;
+            document.getElementById('checkoutTotalPrice').textContent = `₹${planData.totalPrice.toFixed(0)}`;
+            document.getElementById('calendarDuration').textContent = `${planData.duration} days`;
+
+            const listEl = document.getElementById('selectedMealsList');
+            const mealCountEl = document.getElementById('mealCount');
+            listEl.innerHTML = '';
+            
+            const items = Object.keys(planData.items);
+            mealCountEl.textContent = items.length;
+
+            if (items.length === 0) {
+                 document.getElementById('noItemsMessage').classList.remove('hidden');
+            } else {
+                 document.getElementById('noItemsMessage').classList.add('hidden');
+                items.forEach(name => {
+                    const item = planData.items[name];
+                    const div = document.createElement('div');
+                    div.className = 'flex justify-between items-center p-3 bg-soft-gray rounded-xl shadow-inner';
+                    div.innerHTML = `
+                        <p class="font-semibold text-gray-800">${name}</p>
+                        <p class="text-app-purple font-extrabold">₹${item.price.toFixed(0)}</p>
+                    `;
+                    listEl.appendChild(div);
+                });
+            }
+        }
+
+        function updateCalendar(startDateString) {
+            const calendarEl = document.getElementById('calendarDisplay');
+            calendarEl.innerHTML = '';
+            
+            if (!startDateString || planData.duration === 0) {
+                calendarEl.innerHTML = '<p class="text-center text-gray-500 text-sm">Select a valid start date.</p>';
+                return;
+            }
+
+            const startDate = new Date(startDateString);
+            // Fix timezone issue when inputting date
+            startDate.setDate(startDate.getDate() + 1); 
+            
+            const duration = planData.duration;
+            const dates = [];
+
+            for (let i = 0; i < duration; i++) {
+                const deliveryDate = new Date(startDate);
+                deliveryDate.setDate(startDate.getDate() + i);
+                dates.push(deliveryDate);
+            }
+            
+            const endDate = dates[dates.length - 1];
+            
+            // Render the dates
+            dates.forEach((date, index) => {
+                const dateCell = document.createElement('div');
+                dateCell.className = `date-cell ${index === 0 ? 'selected-date' : 'bg-white'}`;
+                dateCell.title = `Delivery on ${formatDate(date)}`;
+                dateCell.innerHTML = `
+                    <div class="flex flex-col items-center">
+                        <span class="text-[10px] uppercase">${formatDay(date)}</span>
+                        <span class="text-base leading-none">${date.getDate()}</span>
+                    </div>
+                `;
+                calendarEl.appendChild(dateCell);
+            });
+            
+            // Update summary
+            document.getElementById('startRange').textContent = formatDate(startDate);
+            document.getElementById('endRange').textContent = formatDate(endDate);
+            document.getElementById('deliveryRangeSummary').classList.remove('hidden');
+        }
+
+        window.onload = loadPlanData;
+    </script>
+</body>
+</html>

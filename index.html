@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Onboarding 1 - Your Health App</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        // Custom Tailwind Configuration for consistent colors
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'app-purple': '#4F46E5',
+                        'app-orange': '#F97316',
+                        'primary-dark': '#1F2937',
+                        'soft-gray': '#F3F4F6',
+                        'gradient-start': '#F97316',
+                        'gradient-end': '#EF4444',
+                    },
+                },
+                fontFamily: {
+                    sans: ['Inter', 'sans-serif'],
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        .scrollbar-hide::-webkit-scrollbar { display: none; }
+        .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="flex justify-center bg-gray-100 font-sans">
+    <div class="main-container shadow-2xl h-screen w-full max-w-sm flex flex-col bg-white">
+        
+        <div class="h-80 relative bg-gray-200 overflow-hidden" 
+            style="background-image: url('https://gy.1roofai.host/food.3.jpg'); background-size: cover; background-position: center;">
+            
+            <div class="absolute inset-x-0 bottom-0 h-1/4 bg-white rounded-t-3xl transform translate-y-px"></div>
+            
+            <div class="absolute bottom-4 left-0 right-0 px-8 transform flex justify-center z-10">
+                <div class="bottom-carousel-container flex space-x-3 overflow-x-scroll snap-x snap-mandatory cursor-grab scrollbar-hide">
+                    
+                    <div class="flex-shrink-0 w-16 h-16 bg-gray-300 rounded-xl shadow-lg snap-center" style="background-image: url('https://gy.1roofai.host/food2.jpg'); background-size: cover; background-position: center;"></div>
+                    
+                    <div class="flex-shrink-0 w-20 h-20 bg-gray-400 rounded-xl shadow-2xl snap-center" style="background-image: url('https://gy.1roofai.host/food.jpg'); background-size: cover; background-position: center;"></div>
+                    
+                    <div class="flex-shrink-0 w-16 h-16 bg-gray-300 rounded-xl shadow-lg snap-center" style="background-image: url('https://gy.1roofai.host/img/food8.jpeg'); background-size: cover; background-position: center;"></div>
+                </div>
+            </div>
+            
+        </div>
+        
+        <div class="p-8 pb-0 text-center relative"> 
+            
+            <div class="flex justify-center space-x-2 mb-6">
+                <span class="w-6 h-2 rounded-full bg-gradient-to-r from-gradient-start to-gradient-end"></span>
+                <span class="w-2 h-2 rounded-full bg-gray-300"></span>
+                <span class="w-2 h-2 rounded-full bg-gray-300"></span>
+            </div>
+
+            <h1 class="text-4xl font-extrabold text-primary-dark mb-3">
+                <span class="text-app-purple">Your Health</span>, Your Way
+            </h1>
+            <p class="text-gray-600 mb-10 text-base">
+                Personalized plans, delicious meals, and effective workouts to fit your life. Start your journey today!
+            </p>
+            
+        </div>
+
+        <div class="mt-auto p-8 pt-0">
+            <button onclick="window.location.href='onboarding2.html'" 
+                    class="w-full py-4 px-6 bg-gradient-to-r from-gradient-start to-gradient-end text-white font-semibold rounded-xl shadow-xl hover:opacity-90 transition-opacity focus:outline-none focus:ring-2 focus:ring-gradient-start focus:ring-offset-2">
+                Get Started
+            </button>
+        </div>
+        
+    </div>
+</body>
+</html>

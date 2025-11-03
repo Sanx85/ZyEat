@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Billing - GymBite</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'app-purple': '#4F46E5',
+                        'app-orange': '#F97316',
+                        'primary-dark': '#1F2937',
+                        'soft-gray': '#F3F4F6',
+                        'success-green': '#10B981',
+                    },
+                },
+                fontFamily: {
+                    sans: ['Inter', 'sans-serif'],
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+</head>
+<body class="flex justify-center bg-gray-100 font-sans">
+    <div class="main-container shadow-2xl bg-white flex flex-col min-h-screen w-full max-w-sm">
+
+        <div class="sticky top-0 z-20 bg-white shadow-sm border-b border-gray-100">
+            <div class="flex items-center p-4">
+                <svg onclick="history.back()" class="w-6 h-6 text-gray-500 cursor-pointer mr-4 hover:text-app-purple" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+                <h1 class="text-xl font-bold text-gray-800">Manage Billing</h1>
+            </div>
+        </div>
+
+        <div class="flex-grow overflow-y-auto p-6 md:p-8 pb-20"> 
+            
+            <div class="bg-app-purple text-white p-4 rounded-xl shadow-lg mb-6">
+                <div class="flex justify-between items-center">
+                    <h2 class="text-lg font-bold">Current Plan: Pro (Monthly)</h2>
+                    <span class="text-xs font-semibold bg-white text-app-purple px-2 py-0.5 rounded-full">ACTIVE</span>
+                </div>
+                <p class="text-sm opacity-90 mt-2">Next billing date: **Nov 20, 2025**</p>
+                <div class="mt-3 flex justify-between text-sm font-medium border-t border-white/30 pt-2">
+                    <span>Amount: ₹3,150</span>
+                    <a href="subscription.html" class="text-app-orange font-semibold hover:underline">Change Plan &rsaquo;</a>
+                </div>
+            </div>
+
+            <h3 class="text-lg font-bold text-gray-800 mb-3">Payment Method</h3>
+            <div class="bg-white p-4 rounded-xl shadow-md border border-gray-100 mb-6">
+                <div class="flex justify-between items-center">
+                    <div class="flex items-center space-x-3">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/2/2a/Mastercard-logo.svg/800px-Mastercard-logo.svg.png" alt="MasterCard" class="w-8 h-6 object-contain">
+                        <div>
+                            <p class="font-semibold text-primary-dark">MasterCard ending in 5432</p>
+                            <p class="text-xs text-success-green font-medium">Primary Method</p>
+                        </div>
+                    </div>
+                    <button class="text-sm text-app-purple font-semibold hover:underline">Edit</button>
+                </div>
+                <button class="w-full py-2 mt-4 text-sm font-semibold text-app-orange border border-app-orange rounded-xl hover:bg-app-orange/10 transition-colors">Add New Card</button>
+            </div>
+
+            <h3 class="text-lg font-bold text-gray-800 mb-3">Billing History</h3>
+            <div class="bg-white rounded-xl shadow-md border border-gray-100 overflow-hidden">
+                <div class="flex justify-between items-center p-4 border-b border-gray-100">
+                    <div>
+                        <p class="font-medium text-primary-dark">Monthly Plan (Oct 2025)</p>
+                        <p class="text-xs text-gray-500">Paid on Oct 20</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="font-bold text-app-purple">₹3,150</p>
+                        <a href="#" class="text-xs text-app-orange hover:underline">Invoice</a>
+                    </div>
+                </div>
+                <div class="flex justify-between items-center p-4 border-b border-gray-100">
+                    <div>
+                        <p class="font-medium text-primary-dark">Monthly Plan (Sep 2025)</p>
+                        <p class="text-xs text-gray-500">Paid on Sep 20</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="font-bold text-app-purple">₹3,150</p>
+                        <a href="#" class="text-xs text-app-orange hover:underline">Invoice</a>
+                    </div>
+                </div>
+                <div class="p-4 text-center text-sm text-gray-500">
+                    <a href="#" class="text-app-purple font-semibold">View All History</a>
+                </div>
+            </div>
+            
+        </div>
+        
+    </div>
+</body>
+</html>

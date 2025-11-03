@@ -1,0 +1,47 @@
+/* Assets/css/styles.css */
+
+/* Base font and background */
+body {
+    font-family: 'Inter', sans-serif;
+    background-color: #f3f4f6; /* Soft page background */
+}
+
+.main-container {
+    /* Mimics the clean, full-height mobile frame */
+    min-height: 100vh;
+    max-width: 420px; /* Standard phone width limit */
+    margin: auto;
+    background-color: white;
+    position: relative;
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+}
+
+/* Style to hide the scrollbar but keep scrolling functionality */
+.bottom-carousel-container::-webkit-scrollbar {
+    display: none;
+}
+
+.bottom-carousel-container {
+    -ms-overflow-style: none;  /* IE and Edge */
+    scrollbar-width: none;  /* Firefox */
+    /* Ensure the carousel centers the active element */
+    scroll-padding: 0 40px; 
+}
+
+ .quote-background {
+            height: 85%; /* Main visible area */
+            background-color: #FF8C00; /* Use app-orange */
+            border-radius: 0 0 40px 40px; /* Rounded bottom to match image */
+        }
+        .quote-container {
+            padding: 80px 40px;
+        }
+        .quote-mark {
+            font-size: 8rem; /* Large quote marks */
+            line-height: 0.5;
+        }
+        .quote-text {
+            font-size: 2.25rem; /* text-4xl */
+            line-height: 1.1;
+        }
+

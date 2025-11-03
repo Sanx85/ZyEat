@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GymBite Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        // Custom Tailwind Configuration for consistent colors
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'app-purple': '#4F46E5',
+                        'app-orange': '#F97316',
+                        'primary-dark': '#1F2937',
+                        'soft-gray': '#F3F4F6',
+                        'gradient-start': '#F97316',
+                        'gradient-end': '#EF4444',
+                    },
+                },
+                fontFamily: {
+                    sans: ['Inter', 'sans-serif'],
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+    <style>
+        /* Utility classes for custom scrollbar hiding (for horizontal scroll areas) */
+        .scrollbar-hide::-webkit-scrollbar {
+            display: none;
+        }
+
+        .scrollbar-hide {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* Custom Toggle Styling for smaller button */
+        .small-toggle-label {
+            height: 20px;
+            width: 40px;
+            border-radius: 9999px;
+        }
+
+        .small-toggle-button {
+            width: 16px;
+            height: 16px;
+            top: 2px;
+            left: 2px;
+            border-width: 1px;
+        }
+
+        /* Adjusted translation for smaller toggle (CSS handles the translation based on :checked) */
+        #vegToggle:checked+.small-toggle-label .small-toggle-button {
+            transform: translateX(20px);
+        }
+    </style>
+</head>
+
+<body class="flex justify-center bg-gray-100 font-sans">
+
+    <div class="main-container shadow-2xl bg-white flex flex-col min-h-screen w-full max-w-sm">
+
+        <div class="sticky top-0 z-20 bg-white shadow-md">
+
+            <div class="flex items-center justify-between px-4 py-4 bg-white">
+                <div class="flex items-center space-x-2">
+                    <img src="./Assets/Images/ZyEat.png" alt="GymBite Logo" class="w-8 h-8 rounded-lg">
+
+                </div>
+                <div class="flex items-center space-x-4">
+
+                    <div class="flex flex-col items-center">
+                        <div class="relative inline-block select-none transition duration-200 ease-in-out mb-1">
+                            <input type="checkbox" id="vegToggle" class="hidden" checked onchange="updateVegMode()">
+                            <label for="vegToggle"
+                                class="small-toggle-label block overflow-hidden bg-green-500 cursor-pointer transition-colors duration-300">
+                                <div id="toggleTrack"
+                                    class="h-5 w-10 rounded-full transition-colors duration-300 ease-in-out bg-green-500">
+                                </div>
+                                <div id="toggleButton"
+                                    class="small-toggle-button absolute rounded-full bg-white shadow-md flex items-center justify-center transition-transform duration-300 ease-in-out border-green-500">
+                                    <span id="toggleDot" class="w-2 h-2 rounded-full bg-green-500"></span>
+                                </div>
+                            </label>
+                        </div>
+                        <span id="vegModeStatus" class="font-semibold text-[10px] text-green-600 w-16 text-center">VEG
+                            MODE</span>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="px-4 pt-0">
+                <div class="relative mb-4">
+                    <input type="text" placeholder="Search a dish or ingredient..."
+                        class="pl-10 pr-4 py-3 w-full rounded-xl bg-gray-50 border border-gray-200 shadow-sm focus:outline-none focus:ring-1 focus:ring-app-purple text-sm">
+                    <svg class="w-5 h-5 absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" fill="none"
+                        stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+        <div class="flex-grow overflow-y-auto pb-20">
+
+            <div id="carousel" class="relative h-64 overflow-hidden mb-6 rounded-xl shadow-lg mx-4">
+                <div class="carousel-inner flex transition-transform duration-500 ease-in-out h-full">
+                    <div class="flex-shrink-0 w-full h-full"
+                        style="background-image: url('https://gy.1roofai.host/food.3.jpg'); background-size: cover; background-position: center;">
+                    </div>
+                    <div class="flex-shrink-0 w-full h-full"
+                        style="background-image: url('https://gy.1roofai.host/img/food8.jpeg'); background-size: cover; background-position: center;">
+                    </div>
+                    <div class="flex-shrink-0 w-full h-full"
+                        style="background-image: url('https://gy.1roofai.host/food.jpg'); background-size: cover; background-position: center;">
+                    </div>
+                </div>
+                <div class="absolute inset-x-0 bottom-4 flex justify-center space-x-2" id="carousel-indicators">
+                    <span class="w-2 h-2 rounded-full bg-white opacity-100 transition-opacity duration-300"></span>
+                    <span class="w-2 h-2 rounded-full bg-gray-300 opacity-50 transition-opacity duration-300"></span>
+                    <span class="w-2 h-2 rounded-full bg-gray-300 opacity-50 transition-opacity duration-300"></span>
+                </div>
+            </div>
+
+            <div class="px-4 mb-6">
+                <h2 class="text-2xl md:text-3xl font-extrabold text-primary-dark leading-tight">
+                    Helping Men & Women Live Healthier and Stronger
+                </h2>
+            </div>
+
+            <div class="px-4 mb-8">
+                <h2 class="text-xl font-bold text-gray-800 mb-4">Focus Categories</h2>
+                <div class="flex space-x-4 overflow-x-auto whitespace-nowrap pb-2 scrollbar-hide">
+
+                    <div class="flex-shrink-0 text-center w-20 cursor-pointer">
+                        <div
+                            class="w-20 h-20 bg-pink-100 rounded-xl shadow-inner border border-pink-200 flex items-center justify-center">
+                            <span class="text-3xl">✨</span>
+                        </div>
+                        <p class="text-sm font-semibold text-pink-600 mt-2">All Items</p>
+                    </div>
+
+                    <div class="flex-shrink-0 text-center w-20 cursor-pointer">
+                        <div
+                            class="w-20 h-20 bg-gray-100 rounded-xl shadow-inner border border-gray-200 flex items-center justify-center">
+                            <span class="text-3xl">🏃‍♂️</span>
+                        </div>
+                        <p class="text-sm font-medium text-gray-700 mt-2">Athlete</p>
+                    </div>
+
+                    <div class="flex-shrink-0 text-center w-20 cursor-pointer">
+                        <div
+                            class="w-20 h-20 bg-gray-100 rounded-xl shadow-inner border border-gray-200 flex items-center justify-center">
+                            <span class="text-3xl">💪</span>
+                        </div>
+                        <p class="text-sm font-medium text-gray-700 mt-2">Body Build</p>
+                    </div>
+
+                    <div class="flex-shrink-0 text-center w-20 cursor-pointer">
+                        <div
+                            class="w-20 h-20 bg-gray-100 rounded-xl shadow-inner border border-gray-200 flex items-center justify-center">
+                            <span class="text-3xl">⚖️</span>
+                        </div>
+                        <p class="text-sm font-medium text-gray-700 mt-2">Weight Loss</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="pl-4 pr-0 mb-6">
+                <h3 class="text-xl font-bold text-gray-800 flex items-center mb-4 pr-4"> <span class="mr-2">🔥</span>
+                    Most Popular This Week
+                </h3>
+
+                <div class="flex space-x-4 overflow-x-auto pb-3 scrollbar-hide pr-4">
+                    <div onclick="openMealDetail('PowerFuel Bowl', 'A muscle-building meal featuring grilled chicken, boiled eggs, and fluffy brown rice.', 'https://gy.1roofai.host/img/food4.jpg', 615, 4.3, '16.4g protein, 140Kcal', false, 'PFB001')"
+                        class="flex-shrink-0 w-44 bg-white rounded-xl shadow-lg border border-gray-100 relative overflow-hidden transform hover:scale-[1.05] transition-transform duration-200 cursor-pointer">
+                        <div class="relative h-24">
+                            <img src="https://gy.1roofai.host/img/food4.jpg" alt="PowerFuel Bowl"
+                                class="w-full h-full object-cover"
+                                onerror="this.onerror=null;this.src='https://placehold.co/400x160/F97316/ffffff?text=Meal+Image'">
+                            <div
+                                class="absolute top-0 right-0 bg-red-500 text-white text-xs font-bold px-2 py-0.5 rounded-bl-lg">
+                                BEST SELLER</div>
+                        </div>
+                        <div class="p-3">
+                            <h4 class="font-bold text-gray-800 text-sm mb-1">PowerFuel Bowl</h4>
+                            <div class="flex items-center text-xs text-app-orange mb-2">
+                                <svg class="w-3 h-3 fill-current" viewBox="0 0 24 24">
+                                    <path
+                                        d="M12 .587l3.668 7.568 8.332 1.151-6.064 5.828 1.48 8.279L12 18.896l-7.416 3.717 1.48-8.279-6.064-5.828 8.332-1.151z" />
+                                </svg>
+                                <svg class="w-3 h-3 fill-current" viewBox="0 0 24 24">
+                                    <path
+                                        d="M12 .587l3.668 7.568 8.332 1.151-6.064 5.828 1.48 8.279L12 18.896l-7.416 3.717 1.48-8.279-6.064-5.828 8.332-1.151z" />
+                                </svg>
+                                <svg class="w-3 h-3 fill-current" viewBox="0 0 24 24">
+                                    <path
+                                        d="M12 .587l3.668 7.568 8.332 1.151-6.064 5.828 1.48 8.279L12 18.896l-7.416 3.717 1.48-8.279-6.064-5.828 8.332-1.151z" />
+                                </svg>
+                                <svg class="w-3 h-3 fill-current" viewBox="0 0 24 24">
+                                    <path
+                                        d="M12 .587l3.668 7.568 8.332 1.151-6.064 5.828 1.48 8.279L12 18.896l-7.416 3.717 1.48-8.279-6.064-5.828 8.332-1.151z" />
+                                </svg>
+                                <svg class="w-3 h-3 fill-current text-gray-300" viewBox="0 0 24 24">
+                                    <path
+                                        d="M12 .587l3.668 7.568 8.332 1.151-6.064 5.828 1.48 8.279L12 18.896l-7.416 3.717 1.48-8.279-6.064-5.828 8.332-1.151z" />
+                                </svg>
+                                <span class="text-gray-500 ml-1 text-[10px]">(4.3)</span>
+                            </div>
+                            <p class="text-xs text-gray-600">16.4g Protein | 140 Kcal</p>
+                            <p class="text-base font-extrabold text-app-orange mt-1">₹615</p>
+                        </div>
+                    </div>
+                    <div onclick="openMealDetail('EggFit Scramble', 'High-protein scrambled eggs with fresh avocado and a side of mixed berries.', 'https://gy.1roofai.host/food.jpg', 406, 3.8, '15g protein, 120Kcal', false, 'EFS002')"
+                        class="flex-shrink-0 w-44 bg-white rounded-xl shadow-lg border border-gray-100 relative overflow-hidden transform hover:scale-[1.05] transition-transform duration-200 cursor-pointer">
+                        <div class="relative h-24">
+                            <img src="https://gy.1roofai.host/food.jpg" alt="EggFit" class="w-full h-full object-cover"
+                                onerror="this.onerror=null;this.src='https://placehold.co/400x160/F97316/ffffff?text=Meal+Image'">
+                            <div
+                                class="absolute top-0 right-0 bg-red-500 text-white text-xs font-bold px-2 py-0.5 rounded-bl-lg">
+                                BEST SELLER</div>
+                        </div>
+                        <div class="p-3">
+                            <h4 class="font-bold text-gray-800 text-sm mb-1">EggFit Scramble</h4>
+                            <div class="flex items-center text-xs text-app-orange mb-2">
+                                <svg class="w-3 h-3 fill-current" viewBox="0 0 24 24">
+                                    <path
+                                        d="M12 .587l3.668 7.568 8.332 1.151-6.064 5.828 1.48 8.279L12 18.896l-7.416 3.717 1.48-8.279-6.064-5.828 8.332-1.151z" />
+                                </svg>
+                                <svg class="w-3 h-3 fill-current" viewBox="0 0 24 24">
+                                    <path
+                                        d="M12 .587l3.668 7.568 8.332 1.151-6.064 5.828 1.48 8.279L12 18.896l-7.416 3.717 1.48-8.279-6.064-5.828 8.332-1.151z" />
+                                </svg>
+                                <svg class="w-3 h-3 fill-current" viewBox="0 0 24 24">
+                                    <path
+                                        d="M12 .587l3.668 7.568 8.332 1.151-6.064 5.828 1.48 8.279L12 18.896l-7.416 3.717 1.48-8.279-6.064-5.828 8.332-1.151z" />
+                                </svg>
+                                <svg class="w-3 h-3 fill-current text-gray-300" viewBox="0 0 24 24">
+                                    <path
+                                        d="M12 .587l3.668 7.568 8.332 1.151-6.064 5.828 1.48 8.279-6.064-5.828 8.332-1.151z" />
+                                </svg>
+                                <svg class="w-3 h-3 fill-current text-gray-300" viewBox="0 0 24 24">
+                                    <path
+                                        d="M12 .587l3.668 7.568 8.332 1.151-6.064 5.828 1.48 8.279-6.064-5.828 8.332-1.151z" />
+                                </svg>
+                                <span class="text-gray-500 ml-1 text-[10px]">(3.8)</span>
+                            </div>
+                            <p class="text-xs text-gray-600">15g Protein | 120 Kcal</p>
+                            <p class="text-base font-extrabold text-app-orange mt-1">₹406</p>
+                        </div>
+                    </div>
+                    <div onclick="openMealDetail('Veggie Delight', 'A savory vegetarian bowl featuring quinoa, broccoli, and carrots for high fiber.', 'https://gy.1roofai.host/img/food7.jpeg', 350, 3.1, '10g protein, 220Kcal', true, 'VDB003')"
+                        class="flex-shrink-0 w-44 bg-white rounded-xl shadow-lg border border-gray-100 relative overflow-hidden transform hover:scale-[1.05] transition-transform duration-200 cursor-pointer">
+                        <div class="relative h-24">
+                            <img src="https://gy.1roofai.host/img/food7.jpeg" alt="Veggie Delight"
+                                class="w-full h-full object-cover"
+                                onerror="this.onerror=null;this.src='https://placehold.co/400x160/F97316/ffffff?text=Meal+Image'">
+                        </div>
+                        <div class="p-3">
+                            <h4 class="font-bold text-gray-800 text-sm mb-1">Veggie Delight</h4>
+                            <div class="flex items-center text-xs text-app-orange mb-2">
+                                <svg class="w-3 h-3 fill-current" viewBox="0 0 24 24">
+                                    <path
+                                        d="M12 .587l3.668 7.568 8.332 1.151-6.064 5.828 1.48 8.279L12 18.896l-7.416 3.717 1.48-8.279-6.064-5.828 8.332-1.151z" />
+                                </svg>
+                                <svg class="w-3 h-3 fill-current" viewBox="0 0 24 24">
+                                    <path
+                                        d="M12 .587l3.668 7.568 8.332 1.151-6.064 5.828 1.48 8.279L12 18.896l-7.416 3.717 1.48-8.279-6.064-5.828 8.332-1.151z" />
+                                </svg>
+                                <svg class="w-3 h-3 fill-current" viewBox="0 0 24 24">
+                                    <path
+                                        d="M12 .587l3.668 7.568 8.332 1.151-6.064 5.828 1.48 8.279L12 18.896l-7.416 3.717 1.48-8.279-6.064-5.828 8.332-1.151z" />
+                                </svg>
+                                <svg class="w-3 h-3 fill-current text-gray-300" viewBox="0 0 24 24">
+                                    <path
+                                        d="M12 .587l3.668 7.568 8.332 1.151-6.064 5.828 1.48 8.279-6.064-5.828 8.332-1.151z" />
+                                </svg>
+                                <svg class="w-3 h-3 fill-current text-gray-300" viewBox="0 0 24 24">
+                                    <path
+                                        d="M12 .587l3.668 7.568 8.332 1.151-6.064 5.828 1.48 8.279-6.064-5.828 8.332-1.151z" />
+                                </svg>
+                                <span class="text-gray-500 ml-1 text-[10px]">(3.1)</span>
+                            </div>
+                            <p class="text-xs text-gray-600">10g Protein | 220 Kcal</p>
+                            <p class="text-base font-extrabold text-app-orange mt-1">₹350</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="px-4 mb-4">
+                <h3 class="text-xl font-bold text-gray-800 mb-4">Recommended Meals</h3>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4 px-4 pb-4">
+
+                <div onclick="openMealDetail('PowerFuel Bowl', 'A muscle-building meal featuring grilled chicken, boiled eggs, and fluffy brown rice.', 'https://gy.1roofai.host/img/food5.jpg', 615, 4.3, '16.4g protein, 140Kcal', false, 'PFB001')"
+                    class="bg-white rounded-xl shadow-md overflow-hidden relative border border-gray-100 transform hover:scale-[1.02] transition-transform duration-200 cursor-pointer">
+                    <div class="relative">
+                        <img src="https://gy.1roofai.host/img/food5.jpg" alt="PowerFuel Bowl"
+                            class="w-full h-24 object-cover"
+                            onerror="this.onerror=null;this.src='https://placehold.co/400x160/F97316/ffffff?text=Meal+Image'">
+                        <div
+                            class="absolute top-2 left-2 bg-app-orange text-white text-xs font-semibold px-2 py-1 rounded-md shadow-md">
+                            Post-Workout</div>
+                    </div>
+                    <div class="p-3">
+                        <div class="flex items-center justify-between mb-1">
+                            <p class="text-xs font-bold text-gray-800 bg-gray-100 px-2 py-0.5 rounded-full">₹615</p>
+                            <span class="w-1.5 h-1.5 bg-red-500 rounded-full"></span>
+                        </div>
+                        <h3 class="font-bold text-gray-800 text-sm mb-1">PowerFuel Bowl</h3>
+                        <p class="text-gray-600 text-xs">16.4g protein . 140Kcal</p>
+                    </div>
+                </div>
+
+                <div onclick="openMealDetail('EggFit Scramble', 'High-protein scrambled eggs with fresh avocado and a side of mixed berries.', 'https://gy.1roofai.host/food.jpg', 406, 3.8, '15g protein, 120Kcal', false, 'EFS002')"
+                    class="bg-white rounded-xl shadow-md overflow-hidden relative border border-gray-100 transform hover:scale-[1.02] transition-transform duration-200 cursor-pointer">
+                    <div class="relative">
+                        <img src="https://gy.1roofai.host/food.jpg" alt="EggFit" class="w-full h-24 object-cover"
+                            onerror="this.onerror=null;this.src='https://placehold.co/400x160/F97316/ffffff?text=Meal+Image'">
+                        <div
+                            class="absolute top-2 left-2 bg-app-orange text-white text-xs font-semibold px-2 py-1 rounded-md shadow-md">
+                            Post-Workout</div>
+                    </div>
+                    <div class="p-3">
+                        <div class="flex items-center justify-between mb-1">
+                            <p class="text-xs font-bold text-gray-800 bg-gray-100 px-2 py-0.5 rounded-full">₹406</p>
+                            <span class="w-1.5 h-1.5 bg-red-500 rounded-full"></span>
+                        </div>
+                        <h3 class="font-bold text-gray-800 text-sm mb-1">EggFit</h3>
+                        <p class="text-gray-600 text-xs">15g protein . 120Kcal</p>
+                    </div>
+                </div>
+
+                <div onclick="openMealDetail('Grilled Salmon Salad', 'Omega-3 rich grilled salmon over fresh spinach and mixed greens.', 'https://images.unsplash.com/photo-1519708227418-d6dc969a6615?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=800&q=80', 720, 4.6, '25g protein, 350Kcal', false, 'GSS003')"
+                    class="bg-white rounded-xl shadow-md overflow-hidden relative border border-gray-100 transform hover:scale-[1.02] transition-transform duration-200 cursor-pointer">
+                    <div class="relative">
+                        <img src="https://media.istockphoto.com/id/1174643774/photo/grilled-salmon-on-fresh-vegetables-on-wooden-table.jpg?s=612x612&w=0&k=20&c=dkdFeg9NQKNtVRe7nx5aMG9rBLoIIE55_LNh9jpFJTc="
+                            alt="Grilled Salmon Salad" class="w-full h-24 object-cover"
+                            onerror="this.onerror=null;this.src='https://placehold.co/400x160/F97316/ffffff?text=Meal+Image'">
+                        <div
+                            class="absolute top-2 left-2 bg-app-purple text-white text-xs font-semibold px-2 py-1 rounded-md shadow-md">
+                            Low-Carb</div>
+                    </div>
+                    <div class="p-3">
+                        <div class="flex items-center justify-between mb-1">
+                            <p class="text-xs font-bold text-gray-800 bg-gray-100 px-2 py-0.5 rounded-full">₹720</p>
+                            <span class="w-1.5 h-1.5 bg-red-500 rounded-full"></span>
+                        </div>
+                        <h3 class="font-bold text-gray-800 text-sm mb-1">Grilled Salmon Salad</h3>
+                        <p class="text-gray-600 text-xs">25g protein . 350Kcal</p>
+                    </div>
+                </div>
+
+                <div onclick="openMealDetail('Lentil & Veg Soup', 'Hearty and fiber-rich lentil soup with garden vegetables.', 'https://images.unsplash.com/photo-1547592180-85f1739944c6?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=800&q=80', 310, 4.0, '10g protein, 150Kcal', true, 'LVS004')"
+                    class="bg-white rounded-xl shadow-md overflow-hidden relative border border-gray-100 transform hover:scale-[1.02] transition-transform duration-200 cursor-pointer">
+                    <div class="relative">
+                        <img src="https://media.istockphoto.com/id/1222096248/photo/lentil-soup.jpg?s=612x612&w=0&k=20&c=NSjcBuWMK5T7ILLVhcQ0XSpMpcace1m7JORdbsCF-Ak="
+                            alt="Lentil & Veg Soup" class="w-full h-24 object-cover"
+                            onerror="this.onerror=null;this.src='https://placehold.co/400x160/22C55E/ffffff?text=Meal+Image'">
+                        <div
+                            class="absolute top-2 left-2 bg-green-500 text-white text-xs font-semibold px-2 py-1 rounded-md shadow-md">
+                            VEG</div>
+                    </div>
+                    <div class="p-3">
+                        <div class="flex items-center justify-between mb-1">
+                            <p class="text-xs font-bold text-gray-800 bg-gray-100 px-2 py-0.5 rounded-full">₹310</p>
+                            <span class="w-1.5 h-1.5 bg-green-500 rounded-full"></span>
+                        </div>
+                        <h3 class="font-bold text-gray-800 text-sm mb-1">Lentil & Veg Soup</h3>
+                        <p class="text-gray-600 text-xs">10g protein . 150Kcal</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="px-4 mb-8">
+                <div onclick="window.location.href='subscription.html'"
+                    class="w-full rounded-xl shadow-lg flex items-center justify-center p-4 cursor-pointer" style="
+                        background-image: url('https://gy.1roofai.host/img/foodbanner.jpg'); 
+                        background-size: cover; 
+                        background-position: center; 
+                        background-repeat: no-repeat;
+                        height: 340px; /* Set a specific height for the banner */
+                    ">
+                </div>
+            </div>
+        </div>
+
+        <div id="notificationToast"
+            class="fixed bottom-20 left-1/2 transform -translate-x-1/2 bg-app-purple text-white px-4 py-3 rounded-xl shadow-xl opacity-0 transition-opacity duration-300 pointer-events-none z-50">
+            Redirecting to builder...
+        </div>
+
+        <div id="mealDetailModal"
+            class="fixed inset-0 z-50 bg-black bg-opacity-50 hidden items-end justify-center transition-opacity duration-300">
+            <div id="modalContent"
+                class="bg-white w-full max-w-sm rounded-t-3xl shadow-2xl transform translate-y-full transition-transform duration-300">
+                <div class="relative h-64 w-full overflow-hidden">
+                    <img id="modalMealImage" src="" alt="Meal Detail Image" class="w-full h-full object-cover">
+                    <button onclick="closeMealDetail()"
+                        class="absolute top-4 right-4 bg-white p-2 rounded-full shadow-lg text-gray-600 hover:bg-gray-100 transition-colors">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                    <div class="absolute inset-x-0 top-0 h-8 bg-gradient-to-b from-black/20 to-transparent"></div>
+                </div>
+                <div class="p-5 pb-20 relative">
+                    <div class="flex items-center space-x-2 mb-3">
+                        <span id="modalVegStatusDot" class="w-2 h-2 rounded-full flex-shrink-0"></span>
+                        <h2 id="modalMealTitle" class="text-2xl font-extrabold text-gray-800 flex-grow"></h2>
+                        <span
+                            class="text-xs font-semibold text-app-orange bg-app-orange/10 px-2 py-1 rounded-full border border-app-orange">Customisable</span>
+                    </div>
+                    <p id="modalMealDescription" class="text-gray-600 mb-4"></p>
+                    <div class="flex items-center justify-between border-t border-gray-100 pt-4 mt-2">
+                        <div>
+                            <p class="text-sm font-semibold flex items-center mb-1">
+                                <span id="modalStarRating" class="flex items-center mr-1"></span>
+                                <span id="modalMealRatingValue" class="text-app-orange font-bold mr-1"></span>
+                                <span class="text-gray-500 font-normal text-xs">(8.8K+ Reviews)</span>
+                            </p>
+                            <p id="modalMealMacros" class="text-gray-500 text-xs">Includes: </p>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-3xl font-extrabold text-gray-800" id="modalMealPrice"></p>
+                        </div>
+                    </div>
+                </div>
+                <div class="absolute inset-x-0 bottom-0 p-4 bg-white border-t border-gray-200">
+                    <button id="addToPlanButton"
+                        class="w-full py-3 bg-app-purple text-white font-semibold rounded-xl shadow-lg hover:opacity-90 transition-opacity">
+                        ADD TO PLAN
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div
+            class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 flex justify-around items-center h-16 w-full max-w-sm mx-auto shadow-2xl z-30">
+            <a href="dashboard.html" class="flex flex-col items-center text-app-purple">
+                <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                    <path
+                        d="M12 2C6.477 2 2 6.477 2 12s4.477 10 10 10 10-4.477 10-10S17.523 2 12 2zm2.062 14.832h-1.636V12.78h1.636v4.052zM10.42 12.78H8.783v4.052H10.42V12.78zm.842-5.748c0-.66-.54-1.2-1.2-1.2s-1.2.54-1.2 1.2.54 1.2 1.2 1.2 1.2-.54 1.2-1.2zm2.842 0c0-.66-.54-1.2-1.2-1.2s-1.2.54-1.2 1.2.54 1.2 1.2 1.2 1.2-.54 1.2-1.2z" />
+                </svg>
+                <span class="text-xs font-medium">HOME</span>
+            </a>
+            <a href="subscription.html" class="flex flex-col items-center text-gray-400 hover:text-app-purple">
+                <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                    <path
+                        d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 15.5V13H7v-2h4V6.5l6 5.5-6 5.5z" />
+                </svg>
+                <span class="text-xs font-medium">PLANS</span>
+            </a>
+            <a href="analytics.html" class="flex flex-col items-center text-gray-400 hover:text-app-purple">
+                <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                    <path
+                        d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 14c-1.38 0-2.5-1.12-2.5-2.5S10.62 11 12 11s2.5 1.12 2.5 2.5S13.38 16 12 16zm4-7H8v-.5c0-.83.67-1.5 1.5-1.5h3c.83 0 1.5.67 1.5 1.5V9z" />
+                </svg>
+                <span class="text-xs font-medium">DASHBOARD</span>
+            </a>
+            <a href="profile.html" class="flex flex-col items-center text-gray-400 hover:text-app-purple">
+                <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                    <path
+                        d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" />
+                </svg>
+                <span class="text-xs font-medium">PROFILE</span>
+            </a>
+        </div>
+    </div>
+
+    <script>
+        // --- Veg/Non-Veg Toggle Logic (FIXED) ---
+        const vegToggle = document.getElementById('vegToggle');
+        const toggleTrack = document.getElementById('toggleTrack');
+        const toggleButton = document.getElementById('toggleButton');
+        const toggleDot = document.getElementById('toggleDot');
+        const vegModeStatus = document.getElementById('vegModeStatus');
+
+        function updateVegMode() {
+            const isChecked = vegToggle.checked;
+
+            if (isChecked) {
+                // Veg Mode ON (Green)
+                vegModeStatus.textContent = "VEG MODE";
+                vegModeStatus.classList.remove('text-red-500');
+                vegModeStatus.classList.add('text-green-600');
+
+                toggleTrack.classList.remove('bg-gray-300');
+                toggleTrack.classList.add('bg-green-500');
+
+                toggleButton.classList.remove('border-red-500');
+                toggleButton.classList.add('border-green-500');
+
+                toggleDot.classList.remove('bg-red-500');
+                toggleDot.classList.add('bg-green-500');
+            } else {
+                // Non-Veg Mode OFF (Red)
+                vegModeStatus.textContent = "NON-VEG";
+                vegModeStatus.classList.remove('text-green-600');
+                vegModeStatus.classList.add('text-red-500');
+
+                toggleTrack.classList.remove('bg-green-500');
+                toggleTrack.classList.add('bg-gray-300');
+
+                toggleButton.classList.remove('border-green-500');
+                toggleButton.classList.add('border-red-500');
+
+                toggleDot.classList.remove('bg-green-500');
+                toggleDot.classList.add('bg-red-500');
+            }
+        }
+
+        // --- Carousel JavaScript ---
+        const carousel = document.getElementById('carousel');
+        const carouselInner = carousel.querySelector('.carousel-inner');
+        const slides = carouselInner.children;
+        const indicators = document.getElementById('carousel-indicators').children;
+        let currentIndex = 0;
+        const totalSlides = slides.length;
+
+        function updateCarousel() {
+            const offset = -currentIndex * 100;
+            carouselInner.style.transform = `translateX(${offset}%)`;
+
+            for (let i = 0; i < totalSlides; i++) {
+                indicators[i].classList.remove('bg-white', 'opacity-100');
+                indicators[i].classList.add('bg-gray-300', 'opacity-50');
+            }
+            indicators[currentIndex].classList.remove('bg-gray-300', 'opacity-50');
+            indicators[currentIndex].classList.add('bg-white', 'opacity-100');
+        }
+
+        function nextSlide() {
+            currentIndex = (currentIndex + 1) % totalSlides;
+            updateCarousel();
+        }
+
+        // --- Meal Detail Modal Functions ---
+        const modal = document.getElementById('mealDetailModal');
+        const modalContent = document.getElementById('modalContent');
+        const starPath = 'M12 .587l3.668 7.568 8.332 1.151-6.064 5.828 1.48 8.279L12 18.896l-7.416 3.717 1.48-8.279-6.064-5.828 8.332-1.151z';
+
+        function generateStars(rating) {
+            let html = '';
+            const filledStars = Math.round(rating);
+
+            for (let i = 1; i <= 5; i++) {
+                const colorClass = i <= filledStars ? 'text-app-orange' : 'text-gray-300';
+                html += `<svg class="w-3 h-3 fill-current ${colorClass} mr-0.5" viewBox="0 0 24 24"><path d="${starPath}"/></svg>`;
+            }
+            return html;
+        }
+
+        // Function to save meal and redirect to subscription.html
+        function addToPlanAndRedirect(title, price, id) {
+            // 1. Store the selected meal in localStorage
+            localStorage.setItem('gymBitePlanData_meal', JSON.stringify({ name: title, price: price, id: id }));
+
+            // 2. Show quick notification and redirect
+            const notificationToast = document.getElementById('notificationToast');
+            notificationToast.textContent = `${title} added to plan! Redirecting...`;
+            notificationToast.classList.add('opacity-100');
+
+            setTimeout(() => {
+                window.location.href = 'subscription.html';
+            }, 800);
+        }
+
+        function openMealDetail(title, description, image, price, rating, macros, isVeg, id) {
+            document.getElementById('modalMealTitle').textContent = title;
+            document.getElementById('modalMealDescription').textContent = description;
+
+            const mealImage = document.getElementById('modalMealImage');
+            mealImage.src = image;
+            mealImage.onerror = () => { mealImage.src = 'https://placehold.co/400x256/F97316/ffffff?text=Meal+Image'; };
+
+            const parsedPrice = typeof price === 'string' ? parseFloat(price) : price;
+            document.getElementById('modalMealPrice').textContent = `₹${parsedPrice.toFixed(0)}`;
+
+            document.getElementById('modalStarRating').innerHTML = generateStars(rating);
+            document.getElementById('modalMealRatingValue').textContent = rating.toFixed(1);
+
+            document.getElementById('modalMealMacros').textContent = `Includes: ${macros}`;
+
+            // Set the action for the Add to Plan button
+            document.getElementById('addToPlanButton').onclick = () => addToPlanAndRedirect(title, parsedPrice, id);
+
+            // Set veg/non-veg dot color
+            const dot = document.getElementById('modalVegStatusDot');
+            dot.classList.remove('bg-red-500', 'bg-green-500');
+            dot.classList.add(isVeg ? 'bg-green-500' : 'bg-red-500');
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            setTimeout(() => {
+                modalContent.classList.remove('translate-y-full');
+            }, 10);
+        }
+
+        function closeMealDetail() {
+            modalContent.classList.add('translate-y-full');
+
+            setTimeout(() => {
+                modal.classList.remove('flex');
+                modal.classList.add('hidden');
+            }, 300);
+        }
+
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) {
+                closeMealDetail();
+            }
+        });
+
+        window.onload = function () {
+            updateVegMode();
+            setInterval(nextSlide, 4000);
+            updateCarousel();
+        };
+    </script>
+</body>
+
+</html>
